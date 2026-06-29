@@ -50,15 +50,19 @@
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:14px;font-size:13px;align-items:center">
+    <div style="display:flex;gap:12px;font-size:11px;align-items:center;flex-wrap:wrap">
       <span style="color:var(--text-secondary)">🪙 <span id="gold-display">0</span></span>
-      <span style="color:var(--text-accent);font-weight:500">💎 <span id="cc-display">0</span> CC</span>
+      <span style="color:var(--text-accent);font-weight:500">💎 <span id="cc-display">0</span></span>
+      <span style="color:#c49a12">👑 <span id="token-display">0</span></span>
+      <span style="color:#22c55e">⚡ <span id="shard-display">0</span></span>
       <span style="color:var(--text-success);font-weight:500">$<span id="wallet-display">100.00</span></span>
     </div>
     <div style="display:flex;gap:6px">
-      <button class="btn-ghost" onclick="openStore()">🏪 Store</button>
-      <button class="btn-ghost" onclick="openBattlePass()">⚔️ Pass</button>
-      <button class="btn-primary" onclick="openCoinShop()">+ Buy CC</button>
+      <button class="btn-ghost" onclick="openStore()" style="font-size:11px;padding:6px 10px">🏪 Store</button>
+      <button class="btn-ghost" onclick="openBattlePass()" style="font-size:11px;padding:6px 10px">⚔️ Pass</button>
+      <button class="btn-ghost" onclick="openAchievements()" style="font-size:11px;padding:6px 10px">🏆 Awards</button>
+      <button class="btn-ghost" onclick="openPatchNotes()" style="font-size:11px;padding:6px 10px">📰 Updates</button>
+      <button class="btn-primary" onclick="openCoinShop()" style="font-size:11px;padding:6px 10px">+ Buy</button>
     </div>
   </div>
 
@@ -120,37 +124,83 @@
       </div>
     </div>
 
-    <!-- Side column -->
-    <div style="display:flex;flex-direction:column;gap:10px">
+    <!-- Side column - MONETIZATION FOCUS -->
+    <div style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(100vh - 200px)">
+      <!-- Edition Tiers -->
+      <div class="card">
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:8px">📦 Game Editions</div>
+        <div style="font-size:10px;margin-bottom:6px;padding:6px;background:var(--surface-0);border-radius:var(--radius);border:0.5px solid var(--border)">
+          <div style="font-weight:500;color:var(--text-primary);margin-bottom:2px">Standard — $69.99</div>
+          <div style="color:var(--text-muted);line-height:1.3">Access to title screen</div>
+        </div>
+        <div style="font-size:10px;margin-bottom:6px;padding:6px;background:var(--surface-0);border-radius:var(--radius);border:0.5px solid var(--border)">
+          <div style="font-weight:500;color:var(--text-primary);margin-bottom:2px">Deluxe — $89.99</div>
+          <div style="color:var(--text-muted);line-height:1.3">Includes play button</div>
+        </div>
+        <div style="font-size:10px;margin-bottom:6px;padding:6px;background:var(--surface-0);border-radius:var(--radius);border:0.5px solid var(--border)">
+          <div style="font-weight:500;color:var(--text-primary);margin-bottom:2px">Ultimate — $119.99</div>
+          <div style="color:var(--text-muted);line-height:1.3">3 mins gameplay + loot</div>
+        </div>
+        <div style="font-size:10px;padding:6px;background:var(--bg-accent);border-radius:var(--radius);border:0.5px solid var(--border-accent)">
+          <div style="font-weight:500;color:var(--text-primary);margin-bottom:2px">Whale™ — $499.99</div>
+          <div style="color:var(--text-accent);line-height:1.3">Name misspelled in credits</div>
+        </div>
+      </div>
+
+      <!-- Free Reward (lol) -->
+      <div class="card-accent">
+        <div style="font-size:11px;color:var(--text-accent);font-weight:500;margin-bottom:4px">🎁 FREE REWARD</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px">Claim your gift now!</div>
+        <button class="btn-primary" style="width:100%;margin-bottom:3px" onclick="showPopup({title:'Congratulations!',body:'You have unlocked the ability to claim your free reward. Claiming costs 99 Royal Tokens.',btnA:'Pay 99 Tokens',btnB_tiny:'I prefer free things'})">Claim Gift</button>
+        <div style="font-size:9px;color:var(--text-muted);text-align:center">Available tomorrow! (Pay 50 CC to make it today)</div>
+      </div>
+
       <!-- Battle pass mini -->
       <div class="card">
-        <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:4px">⚔️ Battle Pass S47</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Tier <span id="bp-tier">3</span>/100 · <span id="bp-timer">19:59:59</span> left</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:3px">⚔️ Battle Pass S47</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px">Tier <span id="bp-tier">3</span>/100 · <span id="bp-timer">19:59:59</span></div>
         <div class="progress-bar" style="margin-bottom:8px"><div class="progress-fill" style="width:3%"></div></div>
-        <button class="btn-primary" style="width:100%;margin-bottom:4px" onclick="openBattlePass()" id="bp-cta">Buy Pass (950 💎)</button>
-        <div style="font-size:10px;color:var(--text-muted);text-align:center">At current pace: ~7 tiers/season</div>
+        <button class="btn-primary" style="width:100%;margin-bottom:4px;font-size:12px" onclick="openBattlePass()" id="bp-cta">Buy Pass (950 💎)</button>
+        <div style="font-size:9px;color:var(--text-muted);text-align:center">Skip all tiers: 9,500 💎</div>
       </div>
 
       <!-- Featured bundle -->
       <div class="card-accent">
-        <div style="font-size:10px;color:var(--text-accent);font-weight:500;margin-bottom:5px">⚡ TODAY ONLY</div>
-        <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:3px">Starter Bundle</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">300 CC + Rare Sword + 7-day XP Boost</div>
-        <div style="font-size:13px;margin-bottom:7px;color:var(--text-muted)"><s>$9.99</s> <span style="color:var(--text-accent);font-weight:500">$4.99</span></div>
-        <button class="btn-primary" style="width:100%" onclick="buyBundle()">Buy Now</button>
-        <div style="font-size:10px;color:var(--text-muted);text-align:center;margin-top:5px">⏰ <span id="bundle-timer">19:59:59</span></div>
+        <div style="font-size:9px;color:var(--text-accent);font-weight:500;margin-bottom:4px">⚡ LIMITED TIME (resets at midnight)</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:2px">Starter Bundle</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:5px">300 CC + Rare Sword + Boost</div>
+        <div style="font-size:12px;margin-bottom:6px;color:var(--text-muted)"><s>$9.99</s> <span style="color:var(--text-accent);font-weight:500">$4.99</span></div>
+        <button class="btn-primary" style="width:100%;font-size:12px" onclick="buyBundle()">Buy Now</button>
+        <div style="font-size:9px;color:var(--text-danger);text-align:center;margin-top:4px">⏰ Ends: <span id="bundle-timer">19:59:59</span></div>
+      </div>
+
+      <!-- Critic Reviews -->
+      <div class="card">
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:7px">⭐ Critic Reviews</div>
+        <div style="font-size:9px;margin-bottom:5px;padding:5px;background:var(--surface-0);border-radius:4px">
+          <div style="color:var(--text-accent);font-weight:500">10/10 — IGN't</div>
+          <div style="color:var(--text-muted);line-height:1.3">"Revolutionary wallet-based gameplay"</div>
+        </div>
+        <div style="font-size:9px;margin-bottom:5px;padding:5px;background:var(--surface-0);border-radius:4px">
+          <div style="color:var(--text-accent);font-weight:500">9.8/10 — GameSpotless</div>
+          <div style="color:var(--text-muted);line-height:1.3">"Most expensive free game ever"</div>
+        </div>
+        <div style="font-size:9px;padding:5px;background:var(--surface-0);border-radius:4px">
+          <div style="color:#c49a12;font-weight:500">★★★★★ — Player</div>
+          <div style="color:var(--text-muted);line-height:1.3">"Clicked once, bank called me"</div>
+        </div>
       </div>
 
       <!-- Social proof / FOMO -->
       <div class="card">
-        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:7px">🌐 Recent activity</div>
-        <div id="fomo-feed"></div>
+        <div style="font-size:11px;font-weight:500;color:var(--text-primary);margin-bottom:6px">🌐 Recent Whales</div>
+        <div id="fomo-feed" style="max-height:120px;overflow-y:auto"></div>
       </div>
 
       <!-- Support link -->
       <div style="padding:8px;text-align:center">
-        <button style="font-size:10px;color:var(--text-muted);background:none;border:none;cursor:default;font-family:var(--font-sans)">
-          Refund Policy · Terms · Privacy
+        <button style="font-size:9px;color:var(--text-muted);background:none;border:none;cursor:default;font-family:var(--font-sans)">
+          Refund Policy (No) · Terms (Read Them)
         </button>
       </div>
     </div>
@@ -233,6 +283,37 @@
     </div>
   </div>
 
+  <!-- Achievements modal -->
+  <div class="modal-bg" id="achievements-modal" style="display:none">
+    <div class="modal" style="max-width:380px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:17px;font-weight:500;color:var(--text-primary)">🏆 Achievements</span>
+        <button class="btn-ghost" style="padding:4px 8px" onclick="closeModal('achievements-modal')">✕</button>
+      </div>
+      <div id="achievement-list" style="max-height:400px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- Patch Notes modal -->
+  <div class="modal-bg" id="patch-modal" style="display:none">
+    <div class="modal" style="max-width:400px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:17px;font-weight:500;color:var(--text-primary)">📰 Latest Updates</span>
+        <button class="btn-ghost" style="padding:4px 8px" onclick="closeModal('patch-modal')">✕</button>
+      </div>
+      <div id="patch-list" style="max-height:400px;overflow-y:auto;font-size:12px;line-height:1.6"></div>
+    </div>
+  </div>
+
+  <!-- Corporate Apology modal -->
+  <div class="modal-bg" id="apology-modal" style="display:none">
+    <div class="modal" style="max-width:360px">
+      <div style="font-size:16px;font-weight:500;margin-bottom:8px;color:var(--text-primary)">📢 We Hear You</div>
+      <div id="apology-text" style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px"></div>
+      <button class="btn-primary" style="width:100%;padding:10px" onclick="closeModal('apology-modal')">Thanks for feedback!</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -241,7 +322,11 @@ const state = {
   kills: 0, xp: 0, attackCount: 0,
   hasBattlePass: false, bpTier: 3,
   timerSeconds: 71999, purchased: false,
-  lootSpent: 0
+  lootSpent: 0,
+  freeAttacksUsed: 0,
+  royalTokens: 0,
+  eventShards: 0,
+  achievements: []
 };
 
 const PACKAGES = [
@@ -261,6 +346,37 @@ const STORE_ITEMS = [
   {name:"Loot Box (10x)",           cost:900,  rarity:"RARE",     isBox:true, tag:"Save 10%!"},
   {name:"Legendary Hero: Zarvok",   cost:2200, rarity:"LEGENDARY"},
   {name:"Auto-Attack Bot",          cost:800,  rarity:"EPIC"},
+  {name:"Unpause Button",           cost:250,  rarity:"RARE",     tag:"Premium!"},
+  {name:"Settings Access Pass",     cost:150,  rarity:"RARE"},
+  {name:"Close Button Unlock",      cost:75,   rarity:"UNCOMMON"},
+  {name:"2× Gold Weekend",          cost:499,  rarity:"EPIC"},
+  {name:"Mute Notifications (7d)",  cost:99,   rarity:"RARE"},
+  {name:"Refund Protection DLC",    cost:999,  rarity:"LEGENDARY"},
+  {name:"Skip Tutorial (for real)",  cost:50,   rarity:"UNCOMMON"},
+  {name:"Inventory Slot (+1)",      cost:200,  rarity:"UNCOMMON"},
+  {name:"Refund Essence x5",        cost:150,  rarity:"RARE"},
+  {name:"50 Royal Tokens",          cost:500,  rarity:"EPIC"},
+];
+
+const ACHIEVEMENTS = [
+  {name:"Clicked Once", desc:"Open the game. (Instant)", unlocked:true},
+  {name:"Store Visitor", desc:"Open the store. Free!", unlocked:false},
+  {name:"Early Adopter", desc:"Make first purchase", unlocked:false},
+  {name:"Paid to Skip", desc:"Pay money to remove a problem we created", unlocked:false},
+  {name:"Spent $100", desc:"Achieve wallet negative. We believe in you!", unlocked:false},
+  {name:"Became the Content", desc:"Check the recent activity feed. Yes, that's you.", unlocked:false},
+  {name:"Rat Race", desc:"Reach level 5. Only 95 more levels to go!", unlocked:false},
+  {name:"Whale", desc:"Spend 500 Crimson Coins on loot", unlocked:false},
+  {name:"Watched an Ad", desc:"Click the ad button. (Ad fails to load)", unlocked:false},
+  {name:"Collector", desc:"Own all edition tiers simultaneously. $680 value!", unlocked:false},
+];
+
+const PATCH_NOTES = [
+  {ver:"1.0.5", notes:["Fixed bug where players enjoyed the game without store", "Reduced free rewards by 90%", "Added 8 new currencies (now 12 total)", "Removed confusing 'play' button", "Added Premium Play Button (950 CC)"]},
+  {ver:"1.0.4", notes:["Increased boss HP by 400%", "Nerfed gold drops by 80%", "Battle Pass no longer grants rewards (now cosmetic only)", "Added auto-renewal with hidden cancellation process"]},
+  {ver:"1.0.3", notes:["Players reported 'game too enjoyable' — we've fixed this", "Loot box rates adjusted to encourage spending", "Free account limited to 1 attack/day", "Renamed 'Pay to Win' to 'Competitive Advantage'"]},
+  {ver:"1.0.2", notes:["Added 5 new paywalls", "Monetized the settings menu", "Countdown timers now count wrong direction", "Battle Pass XP nerfed unless you buy XP booster"]},
+  {ver:"1.0.1", notes:["Removed pause function", "Added urgent purchase notifications", "Made close button smaller", "Increased in-app purchase friction (tested, confirmed worse UX)"]}
 ];
 
 const LOOT_OUTCOMES = [
@@ -270,10 +386,18 @@ const LOOT_OUTCOMES = [
   {name:"Rare Weapon Charm: Tiny Sword",rarity:"RARE"},
   {name:"10 Crimson Coins",             rarity:"UNCOMMON", cc:10},
   {name:"Common Avatar Frame: Round",   rarity:"COMMON"},
+  {name:"Duplicate Emote (converted to 2 Sadness Dust)",rarity:"COMMON"},
+  {name:"Mythic Feeling of Regret",     rarity:"LEGENDARY"},
+  {name:"5 Event Shards",               rarity:"UNCOMMON"},
+  {name:"Coupon for 2% off $99 Bundle",rarity:"RARE"},
+  {name:"Nothing (please try again)",   rarity:"COMMON"},
+  {name:"Premium Disappointment Pack",  rarity:"EPIC"},
+  {name:"1 Royal Token",                rarity:"RARE"},
+  {name:"Reason to Reflect",            rarity:"LEGENDARY"},
 ];
 
-const FOMO_NAMES = ["XxDarkLord99xX","FireQueen_2099","NoobSlayer_X","EpicGamer01","ThunderBolt_44","CrystalKnight_7","VoidWalker_999","IronFist_2025","StarBreaker","NightOwl_Prime"];
-const FOMO_ACTIONS = ["bought Mythic Bundle","bought 6,500 CC","opened 50x Loot Boxes","bought Season Pass","bought Legend Pack","bought Auto-Attack Bot","bought Zarvok Bundle","unlocked tier 100","purchased XP Boost"];
+const FOMO_NAMES = ["XxDarkLord99xX","FireQueen_2099","NoobSlayer_X","EpicGamer01","ThunderBolt_44","CrystalKnight_7","VoidWalker_999","IronFist_2025","StarBreaker","NightOwl_Prime","Wallet_Empty_1","BankNotified_99","RegretfulWhale"];
+const FOMO_ACTIONS = ["bought Mythic Bundle ($499)","bought 6,500 CC ($49.99)","opened 50x Loot Boxes","bought Season Pass","bought Whale Edition","bought Auto-Attack Bot","unlocked tier 100 (skipped 97)","purchased XP Boost","paid for close button","bought Settings Pass","refunded then rebought","spent full paycheck","maxed credit card"];
 
 const POPUPS = [
   {title:"⚡ Limited-time offer!",      body:"Your Battle Pass expires soon! You've unlocked 3 of 100 tiers. Buy tier skips before it's gone.", timer:true, btnA:"Buy Tier Skips", btnB_tiny:"No thanks, I don't like rewards"},
@@ -283,6 +407,11 @@ const POPUPS = [
   {title:"🔥 Rate your experience",     body:"How are you enjoying CRIMSON QUEST so far? (Selecting 'Great!' enters you for a free loot box draw)", btnA:"Great! ⭐⭐⭐⭐⭐", btnB:"Bad (opens support ticket)"},
   {title:"📢 Share for rewards!",       body:"Share CRIMSON QUEST on social media and earn 50 Crimson Coins! (Minimum 3 followers required to verify)", btnA:"Share & Earn", btnB:"Skip"},
   {title:"🎯 Pro tip",                  body:"Did you know? Players with the Battle Pass earn XP 3× faster. At your current rate it will take 847 days to reach max level.", btnA:"Buy Battle Pass", btnB_tiny:"I enjoy waiting 847 days"},
+  {title:"📢 We Hear You",              body:"After listening to feedback, we've made the game MORE expensive to improve quality. Everyone's happier!", btnA:"Thanks for understanding!", btnB_tiny:"Actually, I'm less happy"},
+  {title:"🎯 Pro tip (2)",              body:"Inventory full? Buy more slots OR delete your progress and restart! Many players prefer starting over.", btnA:"Buy Inventory Slot (200 CC)", btnB:"Maybe I'll just quit"},
+  {title:"⏰ Battle Pass Expiring!",     body:"Your Battle Pass expires in 3 days but you're at tier 3/100. Worry not! Just buy tier skips (9,500 CC total).", btnA:"Buy All Tiers", btnB_tiny:"I'll just miss out"},
+  {title:"🌟 You're special!",          body:"Congratulations! You were selected for an exclusive 5% discount. On $500+ purchases only.", btnA:"See exclusive deals", btnB:"That's not helpful"},
+  {title:"⚡ EMERGENCY ALERT",          body:"Your free trial of enjoyment has ended. To continue having fun, purchase Premium Fun Pass ($9.99/month)", btnA:"Activate Fun Pass", btnB_tiny:"Sad is free"},
 ];
 
 let popupIdx = 0;
@@ -298,6 +427,8 @@ function rarityClass(r) {
 function updateHUD() {
   document.getElementById('gold-display').textContent = state.gold.toLocaleString();
   document.getElementById('cc-display').textContent = state.cc.toLocaleString();
+  document.getElementById('token-display').textContent = state.royalTokens.toLocaleString();
+  document.getElementById('shard-display').textContent = state.eventShards.toLocaleString();
   document.getElementById('wallet-display').textContent = state.wallet.toFixed(2);
   document.getElementById('avatar').textContent = state.level;
   const xpNeeded = state.level * 200;
@@ -319,13 +450,29 @@ const MAX_HP = 10;
 let enemyHp = MAX_HP;
 
 function doAttack() {
+  state.freeAttacksUsed++;
   state.attackCount++;
-  
+
+  // Charge for attacks after free ones
+  if (state.freeAttacksUsed > 3) {
+    const cost = 25;
+    if (state.cc < cost) {
+      showPopup({
+        title:"⚔️ Not Enough Coins!",
+        body:"Each attack costs 25 Crimson Coins after 3 free attacks. Purchase more coins to continue your adventure.",
+        btnA:"Buy Coins", btnB_tiny:"Just watch ads (no refund)"
+      });
+      return;
+    }
+    state.cc -= cost;
+    setMsg('Attack! (Cost: 25 CC)');
+  }
+
   if (state.level >= 3 && state.cc < 50) {
     showPopup({
       title:"⚔️ Enemies too powerful!",
-      body:"These Level 3 enemies are vastly stronger than your current gear. Purchase a weapon upgrade or XP Boost in the Store to continue.",
-      btnA:"Visit Store (store)", btnB_tiny:"Stand here looking weak"
+      body:"These Level 3 enemies are vastly stronger. Purchase a weapon upgrade or XP Boost in the Store to continue.",
+      btnA:"Visit Store (store)", btnB_tiny:"Accept defeat gracefully"
     });
     return;
   }
@@ -342,6 +489,7 @@ function doAttack() {
   if (enemyHp <= 0) {
     const goldGained = state.level;
     state.gold += goldGained;
+    state.eventShards += Math.floor(Math.random() * 3);
     state.xp += 10;
     state.kills++;
     enemyHp = MAX_HP;
@@ -352,7 +500,7 @@ function doAttack() {
       state.level++;
       setMsg('⬆️ LEVEL UP! You are now level ' + state.level + '!');
     }
-  } else {
+  } else if (state.freeAttacksUsed <= 3) {
     setMsg('You strike! Enemy has ' + enemyHp + '/' + MAX_HP + ' HP remaining.');
   }
 
@@ -437,6 +585,9 @@ function purchaseItem(i) {
     if (item.isBp) { state.hasBattlePass = true; document.getElementById('bp-cta').textContent = '✓ Pass Active'; }
     if (item.isBox) openLootBox();
     setMsg('Purchased: ' + item.name + '!');
+    ACHIEVEMENTS[2].unlocked = true;
+    if (state.lootSpent > 500) ACHIEVEMENTS[7].unlocked = true;
+    if (item.name.includes('Close') || item.name.includes('Button') || item.name.includes('Settings')) ACHIEVEMENTS[5].unlocked = true;
     closeModal('store-modal');
     updateHUD();
   } else {
@@ -471,6 +622,8 @@ function buyCoins(pkg) {
     state.wallet = parseFloat((state.wallet - pkg.price).toFixed(2));
     state.cc += pkg.cc;
     state.purchased = true;
+    ACHIEVEMENTS[3].unlocked = true;
+    if (state.wallet < 0) ACHIEVEMENTS[4].unlocked = true;
     setMsg('Purchased ' + pkg.cc.toLocaleString() + ' Crimson Coins for $' + pkg.price.toFixed(2) + '!');
     closeModal('coin-modal');
     updateHUD();
@@ -494,6 +647,8 @@ function buyBundle() {
 function openLootBox() {
   const outcome = LOOT_OUTCOMES[Math.floor(Math.random() * LOOT_OUTCOMES.length)];
   if (outcome.cc) state.cc += outcome.cc;
+  if (outcome.name.includes('Royal Token')) state.royalTokens += 1;
+  if (outcome.name.includes('Sadness')) state.eventShards += 2;
   document.getElementById('loot-rarity').textContent = '[' + outcome.rarity + ']';
   document.getElementById('loot-rarity').className = rarityClass(outcome.rarity);
   document.getElementById('loot-name').textContent = outcome.name;
@@ -563,5 +718,41 @@ setInterval(() => {
   if (pt && pt.style.display !== 'none') pt.textContent = t;
 }, 1000);
 
+function openAchievements() {
+  const cont = document.getElementById('achievement-list');
+  cont.innerHTML = '';
+  ACHIEVEMENTS.forEach((ach, i) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:10px;margin-bottom:8px;border-radius:var(--radius);border:0.5px solid var(--border);background:' + (ach.unlocked ? 'var(--bg-success)' : 'var(--surface-0)');
+    d.innerHTML = `
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div style="font-size:20px;min-width:24px">${ach.unlocked ? '✓' : '🔒'}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500;color:var(--text-primary)">${ach.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${ach.desc}</div>
+        </div>
+      </div>
+    `;
+    cont.appendChild(d);
+  });
+  document.getElementById('achievements-modal').style.display = 'flex';
+}
+
+function openPatchNotes() {
+  const cont = document.getElementById('patch-list');
+  cont.innerHTML = '';
+  PATCH_NOTES.forEach(patch => {
+    const d = document.createElement('div');
+    d.style.cssText = 'margin-bottom:12px;padding-bottom:12px;border-bottom:0.5px solid var(--border)';
+    let notes = '<ul style="margin:6px 0 0 16px;padding:0;color:var(--text-secondary)">' +
+                patch.notes.map(n => `<li style="margin:3px 0;font-size:11px">${n}</li>`).join('') +
+                '</ul>';
+    d.innerHTML = `<div style="font-weight:500;color:var(--text-primary);margin-bottom:6px">v${patch.ver}</div>${notes}`;
+    cont.appendChild(d);
+  });
+  document.getElementById('patch-modal').style.display = 'flex';
+}
+
+ACHIEVEMENTS[0].unlocked = true;
 updateHUD();
 </script>
