@@ -1,0 +1,567 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .sim { position: relative; min-height: 720px; background: var(--surface-0); font-family: var(--font-sans); overflow: hidden; }
+  .hud { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface-1); border-bottom: 0.5px solid var(--border); flex-wrap: wrap; }
+  .banner { padding: 7px 14px; background: var(--bg-danger); border-bottom: 0.5px solid var(--border-danger); display: flex; align-items: center; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: 1fr 220px; gap: 12px; padding: 12px; }
+  .card { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem; }
+  .card-accent { background: var(--bg-accent); border: 0.5px solid var(--border-accent); border-radius: 12px; padding: 1rem; }
+  .btn-primary { background: var(--fill-accent); color: var(--on-accent); border: none; border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans); font-size: 13px; padding: 8px 14px; }
+  .btn-danger { background: var(--fill-danger); color: var(--on-danger); border: none; border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans); font-size: 16px; font-weight: 500; padding: 14px; width: 100%; }
+  .btn-ghost { background: transparent; border: 0.5px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans); font-size: 13px; padding: 8px 14px; color: var(--text-primary); }
+  .modal-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: var(--surface-2); border: 0.5px solid var(--border-strong); border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+  .progress-bar { height: 5px; background: var(--surface-0); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--fill-accent); transition: width 0.15s; }
+  .hp-fill { height: 100%; background: var(--fill-danger); transition: width 0.2s; }
+  .rarity-legendary { color: #c49a12; }
+  .rarity-epic { color: #8b5cf6; }
+  .rarity-rare { color: #3b82f6; }
+  .rarity-uncommon { color: #22c55e; }
+  .rarity-common { color: var(--text-muted); }
+  .fomo-item { font-size: 11px; color: var(--text-muted); padding: 3px 0; line-height: 1.4; }
+  .tier-box { padding: 6px 4px; text-align: center; border-radius: var(--radius); border: 0.5px solid var(--border); }
+  .tier-unlocked { background: var(--bg-success); border-color: var(--border-success); }
+  .tier-locked { background: var(--surface-0); }
+  .store-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface-0); border-radius: var(--radius); border: 0.5px solid var(--border); margin-bottom: 7px; }
+  .pkg-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); margin-bottom: 7px; cursor: pointer; background: var(--surface-1); }
+  .pkg-row.featured { background: var(--bg-accent); border-color: var(--border-accent); }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-left: 7px; }
+  .badge-success { background: var(--bg-success); color: var(--text-success); }
+  .badge-accent { background: var(--fill-accent); color: var(--on-accent); }
+  .badge-danger { background: var(--fill-danger); color: var(--on-danger); }
+  .dismiss-tiny { font-size: 10px; color: var(--text-muted); background: none; border: none; cursor: pointer; font-family: var(--font-sans); text-decoration: underline; margin-top: 8px; display: block; text-align: center; width: 100%; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+
+<div class="sim" id="sim">
+  <h2 class="sr-only">CRIMSON QUEST: ETERNAL GRIND™ — a satirical AAA microtransaction simulator</h2>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div style="display:flex;align-items:center;gap:8px;flex:1">
+      <div id="avatar" style="width:32px;height:32px;border-radius:50%;background:var(--bg-accent);display:flex;align-items:center;justify-content:center;color:var(--text-accent);font-weight:500;font-size:13px">1</div>
+      <div>
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary)">XxDefaultNameXx_447</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:2px">
+          <div class="progress-bar" style="width:80px"><div class="progress-fill" id="xp-bar" style="width:0%"></div></div>
+          <span id="xp-pct" style="font-size:11px;color:var(--text-muted)">0%</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:13px;align-items:center">
+      <span style="color:var(--text-secondary)">🪙 <span id="gold-display">0</span></span>
+      <span style="color:var(--text-accent);font-weight:500">💎 <span id="cc-display">0</span> CC</span>
+      <span style="color:var(--text-success);font-weight:500">$<span id="wallet-display">100.00</span></span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn-ghost" onclick="openStore()">🏪 Store</button>
+      <button class="btn-ghost" onclick="openBattlePass()">⚔️ Pass</button>
+      <button class="btn-primary" onclick="openCoinShop()">+ Buy CC</button>
+    </div>
+  </div>
+
+  <!-- Urgency banner -->
+  <div class="banner">
+    <span style="font-size:12px;color:var(--text-danger);font-weight:500">🔥 LIMITED TIME: Double XP Weekend — ends in <span id="banner-timer">19:59:59</span></span>
+    <button class="btn-primary" style="font-size:11px;padding:4px 10px;background:var(--fill-danger);color:var(--on-danger)" onclick="openCoinShop()">Get XP Boost →</button>
+  </div>
+
+  <!-- Main layout -->
+  <div class="grid">
+    <!-- Game column -->
+    <div>
+      <!-- Arena -->
+      <div class="card" style="text-align:center;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">ZONE 1-1 · Verdant Plains · <span id="kill-count">0</span> defeated</div>
+        <div style="padding:1.2rem;background:var(--surface-0);border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:12px">
+          <div style="font-size:40px;margin-bottom:6px;transition:transform 0.1s" id="enemy-emoji">👹</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:8px">Level 1 Slime</div>
+          <div class="progress-bar"><div class="hp-fill" id="hp-bar" style="width:100%"></div></div>
+          <div id="hp-text" style="font-size:11px;color:var(--text-muted);margin-top:4px">10/10 HP</div>
+        </div>
+        <div id="game-msg" style="font-size:13px;color:var(--text-secondary);min-height:18px;margin-bottom:12px">
+          Click ATTACK to begin your adventure!
+        </div>
+        <button class="btn-danger" onclick="doAttack()" id="attack-btn">⚔️  ATTACK</button>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:8px">
+          Pro tip: Enemies get much stronger at level 3. Consider a weapon upgrade! 💡
+        </div>
+      </div>
+
+      <!-- Daily quests -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:10px">📋 Daily Challenges</div>
+        <div id="quest-1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+            <span style="font-size:12px;color:var(--text-secondary)">Defeat 50 enemies</span>
+            <span style="font-size:12px;color:var(--text-accent);font-weight:500">500 💎 CC</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="q1-bar" style="width:0%"></div></div>
+          <div id="q1-text" style="font-size:11px;color:var(--text-muted)">0/50</div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+            <span style="font-size:12px;color:var(--text-secondary)">Spend 500 Crimson Coins</span>
+            <span style="font-size:12px;color:var(--text-accent);font-weight:500">1x Loot Box</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--text-muted)">0/500</div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+            <span style="font-size:12px;color:var(--text-secondary)">Make 1 purchase ⭐</span>
+            <span style="font-size:12px;color:var(--text-accent);font-weight:500">Exclusive Title</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="q3-bar" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--text-muted)">0/1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side column -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <!-- Battle pass mini -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:4px">⚔️ Battle Pass S47</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Tier <span id="bp-tier">3</span>/100 · <span id="bp-timer">19:59:59</span> left</div>
+        <div class="progress-bar" style="margin-bottom:8px"><div class="progress-fill" style="width:3%"></div></div>
+        <button class="btn-primary" style="width:100%;margin-bottom:4px" onclick="openBattlePass()" id="bp-cta">Buy Pass (950 💎)</button>
+        <div style="font-size:10px;color:var(--text-muted);text-align:center">At current pace: ~7 tiers/season</div>
+      </div>
+
+      <!-- Featured bundle -->
+      <div class="card-accent">
+        <div style="font-size:10px;color:var(--text-accent);font-weight:500;margin-bottom:5px">⚡ TODAY ONLY</div>
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:3px">Starter Bundle</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">300 CC + Rare Sword + 7-day XP Boost</div>
+        <div style="font-size:13px;margin-bottom:7px;color:var(--text-muted)"><s>$9.99</s> <span style="color:var(--text-accent);font-weight:500">$4.99</span></div>
+        <button class="btn-primary" style="width:100%" onclick="buyBundle()">Buy Now</button>
+        <div style="font-size:10px;color:var(--text-muted);text-align:center;margin-top:5px">⏰ <span id="bundle-timer">19:59:59</span></div>
+      </div>
+
+      <!-- Social proof / FOMO -->
+      <div class="card">
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:7px">🌐 Recent activity</div>
+        <div id="fomo-feed"></div>
+      </div>
+
+      <!-- Support link -->
+      <div style="padding:8px;text-align:center">
+        <button style="font-size:10px;color:var(--text-muted);background:none;border:none;cursor:default;font-family:var(--font-sans)">
+          Refund Policy · Terms · Privacy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== MODALS =================== -->
+
+  <!-- Popup modal -->
+  <div class="modal-bg" id="popup-modal" style="display:none">
+    <div class="modal" style="max-width:360px">
+      <div id="popup-title" style="font-size:17px;font-weight:500;margin-bottom:8px;color:var(--text-primary)"></div>
+      <div id="popup-body" style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px"></div>
+      <div id="popup-timer-row" style="display:none;font-family:var(--font-mono);font-size:22px;font-weight:500;color:var(--text-danger);text-align:center;margin-bottom:12px" id="popup-timer-val">00:00:00</div>
+      <div id="popup-btns"></div>
+    </div>
+  </div>
+
+  <!-- Store modal -->
+  <div class="modal-bg" id="store-modal" style="display:none">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:17px;font-weight:500;color:var(--text-primary)">🏪 Store</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;color:var(--text-accent);font-weight:500">💎 <span id="store-cc"></span> CC</span>
+          <button class="btn-ghost" style="padding:4px 8px" onclick="closeModal('store-modal')">✕</button>
+        </div>
+      </div>
+      <div id="store-items"></div>
+      <button style="width:100%;text-align:center;font-size:12px;color:var(--text-accent);background:none;border:none;cursor:pointer;font-family:var(--font-sans);margin-top:6px" onclick="closeModal('store-modal');openCoinShop()">
+        Need more Crimson Coins? →
+      </button>
+    </div>
+  </div>
+
+  <!-- Coin shop modal -->
+  <div class="modal-bg" id="coin-modal" style="display:none">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:17px;font-weight:500;color:var(--text-primary)">💎 Get Crimson Coins</span>
+        <button class="btn-ghost" style="padding:4px 8px" onclick="closeModal('coin-modal')">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px">
+        Wallet: $<span id="coin-wallet"></span> · All sales final · No refunds · Prices in USD
+      </div>
+      <div id="pkg-list"></div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:10px;line-height:1.5">
+        By purchasing you agree to our Terms, Privacy Policy, and Arbitration Agreement. Crimson Coins have no real-world value and cannot be exchanged, transferred, or refunded. Recurring charges appear on statements as "CQEG HOLDINGS LLC." For support, allow 14–21 business days. Loot box odds: Legendary 0.6%, Epic 3.2%, Rare 14.8%, Uncommon 31.4%, Common 50%.
+      </div>
+    </div>
+  </div>
+
+  <!-- Battle pass modal -->
+  <div class="modal-bg" id="bp-modal" style="display:none">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:17px;font-weight:500;color:var(--text-primary)">⚔️ Battle Pass — Season 47</span>
+        <button class="btn-ghost" style="padding:4px 8px" onclick="closeModal('bp-modal')">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Expires: <span id="bp-expires"></span></div>
+      <div id="tier-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px"></div>
+      <div style="padding:10px;background:var(--surface-0);border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:3px">You've unlocked 3/100 tiers (3% complete)</div>
+        <div style="font-size:11px;color:var(--text-muted)">At your current pace, you'll reach approximately tier <span id="bp-proj">7</span> by season end. You need <b>97 more tiers</b> for the Mythic Finale reward.</div>
+      </div>
+      <div id="bp-buy-area"></div>
+    </div>
+  </div>
+
+  <!-- Loot box result modal -->
+  <div class="modal-bg" id="loot-modal" style="display:none;z-index:200">
+    <div class="modal" style="text-align:center;max-width:300px">
+      <div style="font-size:42px;margin-bottom:8px">🎁</div>
+      <div style="font-size:17px;font-weight:500;margin-bottom:6px;color:var(--text-primary)">Loot Box Opened!</div>
+      <div id="loot-rarity" style="font-size:12px;font-weight:500;margin-bottom:4px"></div>
+      <div id="loot-name" style="font-size:15px;margin-bottom:16px;color:var(--text-primary)"></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-ghost" style="flex:1" onclick="closeModal('loot-modal')">Collect</button>
+        <button class="btn-primary" style="flex:1;font-size:12px" onclick="closeModal('loot-modal');buyLootBox()">Open another<br>(100 💎)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = {
+  gold: 0, cc: 0, wallet: 100.00, level: 1,
+  kills: 0, xp: 0, attackCount: 0,
+  hasBattlePass: false, bpTier: 3,
+  timerSeconds: 71999, purchased: false,
+  lootSpent: 0
+};
+
+const PACKAGES = [
+  {cc:80,  price:0.99,  label:"Starter Pack"},
+  {cc:500, price:4.99,  label:"Explorer Pack", tag:"Best Value!"},
+  {cc:1200,price:9.99,  label:"Hero Pack",     tag:"Most Popular!"},
+  {cc:2500,price:19.99, label:"Legend Pack",   tag:"Save 25%!"},
+  {cc:6500,price:49.99, label:"Mythic Pack",   tag:"⚡ INSANE VALUE"},
+];
+
+const STORE_ITEMS = [
+  {name:"Flaming Sword Skin",       cost:1200, rarity:"LEGENDARY"},
+  {name:"Battle Pass Season 47",    cost:950,  rarity:"EPIC",     isBp:true},
+  {name:"XP Boost (24hr)",          cost:200,  rarity:"RARE"},
+  {name:"Extra Life",               cost:50,   rarity:"UNCOMMON"},
+  {name:"Loot Box (1x)",            cost:100,  rarity:"COMMON",   isBox:true},
+  {name:"Loot Box (10x)",           cost:900,  rarity:"RARE",     isBox:true, tag:"Save 10%!"},
+  {name:"Legendary Hero: Zarvok",   cost:2200, rarity:"LEGENDARY"},
+  {name:"Auto-Attack Bot",          cost:800,  rarity:"EPIC"},
+];
+
+const LOOT_OUTCOMES = [
+  {name:"Common Emote: 'OK Gesture'",    rarity:"COMMON"},
+  {name:"Common Banner: Blue Stripe",    rarity:"COMMON"},
+  {name:"Common Spray: 'GG EZ'",        rarity:"COMMON"},
+  {name:"Rare Weapon Charm: Tiny Sword",rarity:"RARE"},
+  {name:"10 Crimson Coins",             rarity:"UNCOMMON", cc:10},
+  {name:"Common Avatar Frame: Round",   rarity:"COMMON"},
+];
+
+const FOMO_NAMES = ["XxDarkLord99xX","FireQueen_2099","NoobSlayer_X","EpicGamer01","ThunderBolt_44","CrystalKnight_7","VoidWalker_999","IronFist_2025","StarBreaker","NightOwl_Prime"];
+const FOMO_ACTIONS = ["bought Mythic Bundle","bought 6,500 CC","opened 50x Loot Boxes","bought Season Pass","bought Legend Pack","bought Auto-Attack Bot","bought Zarvok Bundle","unlocked tier 100","purchased XP Boost"];
+
+const POPUPS = [
+  {title:"⚡ Limited-time offer!",      body:"Your Battle Pass expires soon! You've unlocked 3 of 100 tiers. Buy tier skips before it's gone.", timer:true, btnA:"Buy Tier Skips", btnB_tiny:"No thanks, I don't like rewards"},
+  {title:"🎁 Your friend is ahead!",    body:"XxDarkLord99xX just purchased the Mythic Bundle and is now 97 tiers ahead of you. Don't fall behind!", btnA:"Catch Up Now", btnB:"Maybe Later"},
+  {title:"⚠️ You're being left behind", body:"2,847,291 players have already purchased the Elite Bundle this season. Don't be the last one.", btnA:"Shop Now", btnB:"Dismiss"},
+  {title:"🎮 Upgrade to Premium",       body:"Premium members earn 3× more gold, access exclusive zones, and skip all ads. Just $14.99/month.", btnA:"Try Premium", btnB_tiny:"No thanks, I prefer earning less"},
+  {title:"🔥 Rate your experience",     body:"How are you enjoying CRIMSON QUEST so far? (Selecting 'Great!' enters you for a free loot box draw)", btnA:"Great! ⭐⭐⭐⭐⭐", btnB:"Bad (opens support ticket)"},
+  {title:"📢 Share for rewards!",       body:"Share CRIMSON QUEST on social media and earn 50 Crimson Coins! (Minimum 3 followers required to verify)", btnA:"Share & Earn", btnB:"Skip"},
+  {title:"🎯 Pro tip",                  body:"Did you know? Players with the Battle Pass earn XP 3× faster. At your current rate it will take 847 days to reach max level.", btnA:"Buy Battle Pass", btnB_tiny:"I enjoy waiting 847 days"},
+];
+
+let popupIdx = 0;
+let popupTriggers = [4, 10, 18, 30, 50, 75, 100];
+
+const fmt = (s) => `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+function rarityClass(r) {
+  const map = {LEGENDARY:'rarity-legendary',EPIC:'rarity-epic',RARE:'rarity-rare',UNCOMMON:'rarity-uncommon',COMMON:'rarity-common'};
+  return map[r] || 'rarity-common';
+}
+
+function updateHUD() {
+  document.getElementById('gold-display').textContent = state.gold.toLocaleString();
+  document.getElementById('cc-display').textContent = state.cc.toLocaleString();
+  document.getElementById('wallet-display').textContent = state.wallet.toFixed(2);
+  document.getElementById('avatar').textContent = state.level;
+  const xpNeeded = state.level * 200;
+  const xpPct = Math.round((state.xp % xpNeeded) / xpNeeded * 100);
+  document.getElementById('xp-bar').style.width = xpPct + '%';
+  document.getElementById('xp-pct').textContent = xpPct + '%';
+  document.getElementById('bp-tier').textContent = state.bpTier;
+  const kills = state.kills;
+  document.getElementById('kill-count').textContent = kills;
+  const q1pct = Math.round(Math.min(kills, 50) / 50 * 100);
+  document.getElementById('q1-bar').style.width = q1pct + '%';
+  document.getElementById('q1-text').textContent = Math.min(kills,50) + '/50';
+  if (state.purchased) document.getElementById('q3-bar').style.width = '100%';
+}
+
+function setMsg(t) { document.getElementById('game-msg').textContent = t; }
+
+const MAX_HP = 10;
+let enemyHp = MAX_HP;
+
+function doAttack() {
+  state.attackCount++;
+  
+  if (state.level >= 3 && state.cc < 50) {
+    showPopup({
+      title:"⚔️ Enemies too powerful!",
+      body:"These Level 3 enemies are vastly stronger than your current gear. Purchase a weapon upgrade or XP Boost in the Store to continue.",
+      btnA:"Visit Store (store)", btnB_tiny:"Stand here looking weak"
+    });
+    return;
+  }
+
+  enemyHp--;
+  const pct = Math.round((enemyHp / MAX_HP) * 100);
+  document.getElementById('hp-bar').style.width = pct + '%';
+  document.getElementById('hp-text').textContent = Math.max(0,enemyHp) + '/' + MAX_HP + ' HP';
+
+  const emoji = document.getElementById('enemy-emoji');
+  emoji.style.transform = 'scale(1.3)';
+  setTimeout(() => emoji.style.transform = 'scale(1)', 100);
+
+  if (enemyHp <= 0) {
+    const goldGained = state.level;
+    state.gold += goldGained;
+    state.xp += 10;
+    state.kills++;
+    enemyHp = MAX_HP;
+    document.getElementById('hp-bar').style.width = '100%';
+    document.getElementById('hp-text').textContent = MAX_HP + '/' + MAX_HP + ' HP';
+    setMsg('Enemy defeated! +' + goldGained + ' gold, +10 XP');
+    if (state.kills % 20 === 0) {
+      state.level++;
+      setMsg('⬆️ LEVEL UP! You are now level ' + state.level + '!');
+    }
+  } else {
+    setMsg('You strike! Enemy has ' + enemyHp + '/' + MAX_HP + ' HP remaining.');
+  }
+
+  if (popupTriggers.includes(state.attackCount)) {
+    setTimeout(() => showPopup(POPUPS[popupIdx % POPUPS.length]), 300);
+    popupIdx++;
+  }
+
+  updateHUD();
+}
+
+function showPopup(p) {
+  document.getElementById('popup-title').textContent = p.title;
+  document.getElementById('popup-body').textContent = p.body;
+  const timerRow = document.getElementById('popup-timer-row');
+  timerRow.style.display = p.timer ? 'block' : 'none';
+  if (p.timer) timerRow.textContent = fmt(state.timerSeconds);
+  
+  const btns = document.getElementById('popup-btns');
+  btns.innerHTML = '';
+  
+  if (p.btnA) {
+    const action = p.btnA.includes('(store)') ? 'closeModal("popup-modal");openStore()' : 
+                   p.btnA.includes('Buy') ? 'closeModal("popup-modal");openCoinShop()' :
+                   p.btnA.includes('Shop') ? 'closeModal("popup-modal");openStore()' :
+                   'closeModal("popup-modal")';
+    const btnA = document.createElement('button');
+    btnA.className = 'btn-primary';
+    btnA.style.cssText = 'width:100%;padding:11px;font-size:14px;margin-bottom:6px';
+    btnA.textContent = p.btnA.replace(' (store)','');
+    btnA.setAttribute('onclick', action);
+    btns.appendChild(btnA);
+  }
+  if (p.btnB) {
+    const btnB = document.createElement('button');
+    btnB.className = 'btn-ghost';
+    btnB.style.cssText = 'width:100%;padding:9px;font-size:13px';
+    btnB.textContent = p.btnB;
+    btnB.setAttribute('onclick', 'closeModal("popup-modal")');
+    btns.appendChild(btnB);
+  }
+  if (p.btnB_tiny) {
+    const btnB = document.createElement('button');
+    btnB.className = 'dismiss-tiny';
+    btnB.textContent = p.btnB_tiny;
+    btnB.setAttribute('onclick', 'closeModal("popup-modal")');
+    btns.appendChild(btnB);
+  }
+  
+  document.getElementById('popup-modal').style.display = 'flex';
+}
+
+function openStore() {
+  document.getElementById('store-cc').textContent = state.cc.toLocaleString();
+  const cont = document.getElementById('store-items');
+  cont.innerHTML = '';
+  STORE_ITEMS.forEach((item,i) => {
+    const d = document.createElement('div');
+    d.className = 'store-item';
+    const canAfford = state.cc >= item.cost;
+    d.innerHTML = `
+      <div>
+        <span class="${rarityClass(item.rarity)}" style="font-size:11px;font-weight:500">[${item.rarity}]</span>
+        <span style="font-size:13px;color:var(--text-primary);margin-left:4px">${item.name}</span>
+        ${item.tag ? `<span class="badge badge-success">${item.tag}</span>` : ''}
+      </div>
+      <button class="${canAfford?'btn-primary':'btn-ghost'}" style="font-size:12px;padding:6px 11px;white-space:nowrap" onclick="purchaseItem(${i})">
+        💎 ${item.cost.toLocaleString()}
+      </button>
+    `;
+    cont.appendChild(d);
+  });
+  document.getElementById('store-modal').style.display = 'flex';
+}
+
+function purchaseItem(i) {
+  const item = STORE_ITEMS[i];
+  if (state.cc >= item.cost) {
+    state.cc -= item.cost;
+    state.purchased = true;
+    state.lootSpent += item.cost;
+    if (item.isBp) { state.hasBattlePass = true; document.getElementById('bp-cta').textContent = '✓ Pass Active'; }
+    if (item.isBox) openLootBox();
+    setMsg('Purchased: ' + item.name + '!');
+    closeModal('store-modal');
+    updateHUD();
+  } else {
+    closeModal('store-modal');
+    openCoinShop();
+  }
+}
+
+function openCoinShop() {
+  document.getElementById('coin-wallet').textContent = state.wallet.toFixed(2);
+  const cont = document.getElementById('pkg-list');
+  cont.innerHTML = '';
+  PACKAGES.forEach((pkg,i) => {
+    const d = document.createElement('div');
+    d.className = 'pkg-row' + (pkg.tag ? ' featured' : '');
+    d.innerHTML = `
+      <div>
+        <span style="font-size:14px;font-weight:500;color:var(--text-primary)">💎 ${pkg.cc.toLocaleString()} Crimson Coins</span>
+        <br><span style="font-size:11px;color:var(--text-muted)">${pkg.label}</span>
+        ${pkg.tag ? `<span class="badge badge-accent">${pkg.tag}</span>` : ''}
+      </div>
+      <span style="font-size:14px;font-weight:500;color:var(--text-primary)">$${pkg.price.toFixed(2)}</span>
+    `;
+    d.onclick = () => buyCoins(pkg);
+    cont.appendChild(d);
+  });
+  document.getElementById('coin-modal').style.display = 'flex';
+}
+
+function buyCoins(pkg) {
+  if (state.wallet >= pkg.price) {
+    state.wallet = parseFloat((state.wallet - pkg.price).toFixed(2));
+    state.cc += pkg.cc;
+    state.purchased = true;
+    setMsg('Purchased ' + pkg.cc.toLocaleString() + ' Crimson Coins for $' + pkg.price.toFixed(2) + '!');
+    closeModal('coin-modal');
+    updateHUD();
+  } else {
+    setMsg('Insufficient funds. Please add a payment method to continue.');
+  }
+}
+
+function buyBundle() {
+  if (state.wallet >= 4.99) {
+    state.wallet = parseFloat((state.wallet - 4.99).toFixed(2));
+    state.cc += 300;
+    state.purchased = true;
+    setMsg('Starter Bundle purchased! +300 CC added.');
+    updateHUD();
+  } else {
+    openCoinShop();
+  }
+}
+
+function openLootBox() {
+  const outcome = LOOT_OUTCOMES[Math.floor(Math.random() * LOOT_OUTCOMES.length)];
+  if (outcome.cc) state.cc += outcome.cc;
+  document.getElementById('loot-rarity').textContent = '[' + outcome.rarity + ']';
+  document.getElementById('loot-rarity').className = rarityClass(outcome.rarity);
+  document.getElementById('loot-name').textContent = outcome.name;
+  document.getElementById('loot-modal').style.display = 'flex';
+  updateHUD();
+}
+
+function buyLootBox() {
+  if (state.cc >= 100) { state.cc -= 100; openLootBox(); }
+  else openCoinShop();
+}
+
+function openBattlePass() {
+  document.getElementById('bp-expires').textContent = fmt(state.timerSeconds);
+  document.getElementById('bp-proj').textContent = state.bpTier + Math.max(0, Math.floor(state.kills * 0.3));
+  const grid = document.getElementById('tier-grid');
+  grid.innerHTML = '';
+  for (let t = 1; t <= 10; t++) {
+    const unlocked = t <= state.bpTier;
+    const isPrem = t % 2 === 0;
+    const d = document.createElement('div');
+    d.className = 'tier-box ' + (unlocked ? 'tier-unlocked' : 'tier-locked');
+    d.style.opacity = (isPrem && !state.hasBattlePass) ? '0.45' : '1';
+    d.innerHTML = `<div style="font-size:10px;color:var(--text-muted)">${isPrem?'⭐ PREM':'FREE'}</div><div style="font-size:12px;font-weight:500;color:${unlocked?'var(--text-success)':'var(--text-primary)'}">T${t}</div><div style="font-size:11px;color:var(--text-muted)">${isPrem?(unlocked&&state.hasBattlePass?'🎁':'🔒'):(unlocked?'✓':'·')}</div>`;
+    grid.appendChild(d);
+  }
+  const buyArea = document.getElementById('bp-buy-area');
+  if (!state.hasBattlePass) {
+    buyArea.innerHTML = `
+      <button class="btn-primary" style="width:100%;padding:12px;font-size:14px;margin-bottom:7px" onclick="purchaseItem(1)">Buy Battle Pass — 950 💎</button>
+      <button class="btn-ghost" style="width:100%;padding:10px;font-size:12px" onclick="openCoinShop()">Buy All Tier Skips — 9,500 💎 (Reach tier 100 instantly!)</button>
+      <div style="margin-top:8px;display:flex;align-items:flex-start;gap:6px">
+        <input type="checkbox" id="ar-check" checked style="margin-top:2px">
+        <label for="ar-check" style="font-size:11px;color:var(--text-muted)">Auto-renew next season ($9.99/season). Cancel anytime within 72 hours before renewal. Cancellations require written notice via support portal.</label>
+      </div>
+    `;
+  } else {
+    buyArea.innerHTML = `<p style="font-size:13px;color:var(--text-success);text-align:center">✓ Battle Pass active — keep playing to unlock rewards!</p>`;
+  }
+  document.getElementById('bp-modal').style.display = 'flex';
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// FOMO feed
+const fomoFeed = document.getElementById('fomo-feed');
+function addFomoItem() {
+  const name = FOMO_NAMES[Math.floor(Math.random()*FOMO_NAMES.length)];
+  const action = FOMO_ACTIONS[Math.floor(Math.random()*FOMO_ACTIONS.length)];
+  const d = document.createElement('div');
+  d.className = 'fomo-item';
+  d.innerHTML = `<span style="color:var(--text-success)">●</span> ${name} ${action}`;
+  fomoFeed.insertBefore(d, fomoFeed.firstChild);
+  if (fomoFeed.children.length > 6) fomoFeed.removeChild(fomoFeed.lastChild);
+}
+addFomoItem();
+setInterval(addFomoItem, 3200 + Math.random()*2000);
+
+// Global timer
+setInterval(() => {
+  if (state.timerSeconds > 0) state.timerSeconds--;
+  const t = fmt(state.timerSeconds);
+  document.getElementById('banner-timer').textContent = t;
+  document.getElementById('bundle-timer').textContent = t;
+  document.getElementById('bp-timer').textContent = t;
+  const pt = document.getElementById('popup-timer-row');
+  if (pt && pt.style.display !== 'none') pt.textContent = t;
+}, 1000);
+
+updateHUD();
+</script>
